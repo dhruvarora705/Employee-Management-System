@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: employee-management-system
+  
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/employeedb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 3000
+          max-attempts: 3
+          multiplier: 2
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.employee: DEBUG
+    org.springframework.amqp: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+rabbitmq:
+  exchange:
+    name: employee.exchange
+  queue:
+    employee:
+      name: employee.notification.queue
+      routing-key: employee.notification
+    leave:
+      name: leave.notification.queue
+      routing-key: leave.notification
